@@ -1,49 +1,47 @@
-# ProjectEGO · Gameplay Programming Portfolio
+# ProjectEGO 설계 기록
 
-**Unreal Engine 5.8 · C++ · GAS · 2026.05 ~ 진행 중 · 리포 이름 FPSRoguelite**
+**Unreal Engine 5.8 · C++ · 1인 개발 · 2026.05 ~ 진행 중 · 원본 리포 이름 FPSRoguelite(비공개)**
 
-ProjectEGO는 개인 프로젝트입니다. 이 저장소는 소스 코드를 공개하지 않고, 프로그래밍 구조와 설계 판단을 문서와 다이어그램으로만 설명합니다. 기준일은 **2026-11-18**입니다.
+이 저장소는 개인 프로젝트 ProjectEGO의 설계 기록입니다. 소스 코드는 공개하지 않고, 프로그래밍 구조와 설계 판단을 문서와 다이어그램으로 설명합니다. 기준일은 **2026-12-10**입니다.
 
-## 프로젝트 소개
+## 현행 게임
 
-**현재 단계 (2026.11 ~)**
+- 2인(솔로는 두 역할 겸임)이 신체 하나를 번갈아 조종하는 협동 1인칭 퍼즐 플랫포머입니다.
+- 교대는 조종하는 사람이 1·2 키로 하며, 교체에는 약 1초가 걸립니다.
 
-- 1~4인이 하나의 신체를 공유하는 협동 FPS
-- 손에 든 무기의 탄창이 비면 다른 플레이어에게 무작위로 조종이 넘어감
-- 기다리는 플레이어는 머리 위 고리에 떠 있는 자기 무기로 계속 사격
-- 현재 2인 최소 통합 단계
+## 프로그래머 관점의 요지
 
-**이전 단계 (2026.05 ~ 11)**
+**구조·네트워크**
 
-- 협동 스타일 랭크 FPS로 프로토타입을 진행
-- 핵심 재미를 먼저 검증하지 않고 시스템을 넓혀 프로토타입에 머묾
-- 2026.11에 범위를 하나의 기믹으로 좁혀 재정의. 이동·사격 감각과 엔진 기반 코드는 이어받음
+- 조종권은 서버 게임 모드만 쓰는 파티 상태 하나에 두고 GameState로 복제합니다.
+- 교체 확정은 한 서버 프레임 안에서 빙의·역할·운전자를 바꾸고 한 번에 복제합니다.
+- 원격 기계는 컨트롤러·역할·운전 스냅숏이 모두 도착한 뒤에만 조작을 허용합니다.
+- 리슨 서버 2인 협동입니다. 조종권의 커밋과 복제는 [04](docs/04-shared-body-ownership.md)에 있습니다.
 
-**규모와 역할**
+**AI 에이전트 개발 환경** ([07](docs/07-ai-assisted-workflow.md))
 
-- 커밋 3,323개(2026-11-18), 자동화 시험 944/944 통과(2026-11-14)
-- 방향·설계 판단과 검증을 맡고, 구현은 AI 에이전트에 위임합니다([07](docs/07-ai-assisted-workflow.md))
+- 감독·주 작업자·하위 작업자의 모델 3층으로 역할을 나눕니다.
+- 작업 명세에 구현 담당·완료 조건·인계 조건을 적습니다.
+- 서버 권위·복제 관련 변경은 독립 설계 검토와 구현 검토를 거쳐 병합합니다.
+- 자동화 시험 EgoWeapon 516/516 통과(2026-12-09, 커밋 `c36e63864`).
 
-## 이전 단계와 현재 단계의 관계
+**서버 판정 검증** ([04](docs/04-shared-body-ownership.md), 2026-12-09)
 
-현재 단계는 이전 단계를 버리고 새로 시작한 것이 아니라, 이전 단계에서 검증한 부분을 이어받은 것입니다. 이동 상태의 단일 소유(01), 판정과 연출의 분리(02), 방 세이브 보호(05), 디버깅·측정 규율(06)은 이전 단계에서 만들어 현재 단계에서도 쓰는 설계입니다. 데이터 주도 파츠 빌드(03)는 이전 단계의 시스템이며 현재 단계에서는 꺼 둡니다. 공유 신체의 소유권(04)은 현재 단계에서 새로 설계하고 있는 부분입니다.
+- 교체 중에는 발사·베기·연결 요청을 서버에서도 막습니다.
+- 클라이언트 입력 단계에서만 막히던 앵커 회수를 찾아 서버 거절을 추가했습니다.
+- 조작된 RPC를 무지연·표준 지연 조건에서 보내는 자동화 시험으로 확인했습니다. 사용자 플레이는 하지 않았습니다.
 
 ## 문서 목록
 
-| 문서 | 문제 | 선택 | 단계 |
-|---|---|---|---|
-| [01 이동 상태의 단일 소유](docs/01-movement-state-ownership.md) | 새 이동 상태가 생길 때마다 사격·애님·HUD 코드가 함께 바뀜 | 무브먼트 컴포넌트 하나가 상태를 결정하고 다른 시스템은 질의 함수로만 읽음 | 이전, 현재로 이어짐 |
-| [02 판정과 연출의 책임 분리](docs/02-fire-authority-presentation.md) | 서버가 판정을 확정하되 쏘는 사람은 즉시 반응해야 함 | 사수의 발사 연출은 예측으로 즉시, 팀원은 서버 확정으로. 명중은 예측하지 않음 | 이전, 현재로 이어짐 |
-| [03 데이터 주도 파츠 빌드](docs/03-data-driven-parts.md) | 총 1정의 성장을 파츠로 표현하고 수치를 반복 조정 | 정의는 후보 축·효과만 갖고 (정의, 등급, 씨앗)에서 결정적으로 풀어 모든 기기가 같은 값 | 이전(현재 쓰지 않음) |
-| [04 공유 신체의 소유권](docs/04-shared-body-ownership.md) | 여러 참가자가 하나의 몸을 번갈아 조종하되 각자의 시선·무기·HUD는 유지 | 참가자는 자기 Pawn을 계속 소유하고 서버는 신체의 운전자만 교체. 측정으로 진행 여부 판정 | 현재(진행 중) |
-| [05 방 세이브 보호](docs/05-room-save-protection.md) | 저장 실패 뒤의 리셋이 방 상태를 버리는 결함 | 읽지 못한 슬롯에는 쓰지 않고 원본을 검증된 격리 사본으로 보존. 보존 실패 시 쓰기 차단 | 이전, 현재로 이어짐 |
-| [06 디버깅과 성능 측정](docs/06-debugging-and-measurement.md) | 패키지에서만 나는 GC 크래시, 절벽 진입 시 슬라이딩 종료, 렌더 비용, 스웜 규모 | 재현 조건을 고정하고 측정으로 판단. 폐기한 구조는 단독 컴파일 등으로 안전하게 삭제 | 이전, 현재로 이어짐 |
-| [07 AI 협업 개발 체계](docs/07-ai-assisted-workflow.md) | 구현을 AI에 위임하면서 결과를 믿을 수 있어야 함 | 감독·주 작업자·하위 작업자의 3층, 고위험 변경은 별도 인스턴스의 독립 검토를 거쳐야 병합 | 이전부터 현재까지 |
+| 문서 | 문제 | 선택 |
+|---|---|---|
+| [04 공유 신체의 소유권](docs/04-shared-body-ownership.md) | 2인이 하나의 신체를 번갈아 조종할 때 조종권을 어디에 두고 어떻게 넘길지, 교체 중 요청을 서버가 막는지 | 조종권은 서버만 쓰는 파티 상태 하나에 두고 한 서버 프레임에 커밋해 한 번에 복제. 교체 중 회수 요청의 서버 거절 추가 |
+| [07 AI 협업 개발 체계](docs/07-ai-assisted-workflow.md) | 구현을 AI에 위임하면서 결과를 믿을 수 있어야 함 | 감독·주 작업자·하위 작업자의 3층, 고위험 변경은 별도 인스턴스의 독립 검토를 거쳐야 병합 |
 
-각 문서는 "문제 → 제약 → 선택한 구조 → 검토한 대안과 기각 이유 → 검증 → 한계와 남은 일" 순서로 씁니다. 설계 승인, 구현, 실행 검증, 미검증은 구분해 적었습니다. 04는 현재 진행 중인 설계라 "현재 상태와 미검증 항목"을 따로 두었습니다.
+설계 승인, 구현, 자동 검증, 미검증은 구분해 적었습니다. 04는 진행 중인 설계라 "현재 상태와 미검증 항목"을 따로 두었습니다.
 
-`C++` · `Gameplay Ability System` · `Server Authority` · `Client Prediction` · `Data Assets` · `Deterministic Roll` · `Automation Framework` · `Unreal Insights` · `AI-assisted Development`
+`C++` · `Server Authority` · `Replication` · `Listen Server` · `Automation Framework` · `AI-assisted Development`
 
-**기준일: 2026-11-18.** [공개 범위와 권리 고지](NOTICE.md)
+**기준일: 2026-12-10.** [공개 범위와 권리 고지](NOTICE.md)
 
-**English overview:** A documentation-only programming portfolio for *ProjectEGO* (repository name FPSRoguelite), an Unreal Engine 5.8 co-op FPS. The current stage is a shared-body co-op FPS in which one to four players take turns driving a single body; the previous stage was a co-op style-rank FPS prototype whose movement, fire and engine-foundation code carried over. The seven documents cover single-owner movement state, separation of server-authoritative hit decisions from owner-predicted presentation, a data-driven parts build with deterministic rolls, ownership of the shared body (in progress, with open measurements), room-save protection, debugging and measurement cases, and the AI-assisted workflow. No source code or assets are distributed, and no demo has been released.
+**English overview:** This repository is the design record of *ProjectEGO* (private source repository: FPSRoguelite), a solo Unreal Engine 5.8 / C++ project in progress since 2026.05. The current game is a two-player co-op first-person puzzle platformer in which the players take turns driving a single body (a solo player covers both roles); the driver hands over control with the 1/2 keys, and a handover takes about one second. Control ownership lives in one party state written only by the server game mode and replicated through the GameState; a handover commits possession, roles and the driver in a single server frame and replicates them together, and a remote machine accepts input only after its controller, role and drive snapshot have all arrived. During a handover the server also refuses fire, slash and connect requests; a recall refusal that was enforced only at the client input stage was added on the server and verified by automation tests that send tampered RPCs with no lag and standard lag (2026-12-09, EgoWeapon 516/516 passed, not played by the user). The two documents cover shared-body ownership with this server-side check, and the AI-assisted workflow. No source code or assets are distributed.
