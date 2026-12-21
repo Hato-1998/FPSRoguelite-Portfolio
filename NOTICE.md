@@ -1,6 +1,6 @@
 # 공개 범위 및 권리 고지
 
-이 저장소는 ProjectEGO(원본 리포 이름 FPSRoguelite, 비공개)의 설계 기록으로, 프로그래밍 구조와 설계를 설명하는 문서 및 다이어그램을 제공합니다. 기준일은 2026-12-10이며 문서 목록은 [README](README.md)에 있습니다. 공개 문서는 현행 게임의 [04 공유 신체의 소유권](docs/04-shared-body-ownership.md)과 [07 AI 협업 개발 체계](docs/07-ai-assisted-workflow.md) 두 편입니다.
+이 저장소는 ProjectEW(원본 리포 이름 FPSRoguelite, 비공개)의 설계 기록으로, 프로그래밍 구조와 설계를 설명하는 문서 및 다이어그램을 제공합니다. 기준일은 2026-12-21이며 문서 목록은 [README](README.md)에 있습니다. 공개 문서는 현행 게임의 [04 공유 신체의 소유권](docs/04-shared-body-ownership.md)과 [07 AI 협업 개발 체계](docs/07-ai-assisted-workflow.md) 두 편입니다.
 
 - 소스 코드, 코드 발췌, 테스트 코드, 실행 스크립트, 데모 실행 파일은 포함하지 않습니다.
 - 구매 에셋, Marketplace/Fab 패키지, 외부 플러그인 소스, Unreal Engine 구현 소스, 원본 비공개 저장소의 Git 이력은 포함하지 않습니다.

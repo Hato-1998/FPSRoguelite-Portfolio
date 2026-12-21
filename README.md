@@ -1,21 +1,22 @@
-# ProjectEGO 설계 기록
+# ProjectEW 설계 기록
 
 **Unreal Engine 5.8 · C++ · 1인 개발 · 2026.05 ~ 진행 중 · 원본 리포 이름 FPSRoguelite(비공개)**
 
-이 저장소는 개인 프로젝트 ProjectEGO의 설계 기록입니다. 소스 코드는 공개하지 않고, 프로그래밍 구조와 설계 판단을 문서와 다이어그램으로 설명합니다. 기준일은 **2026-12-10**입니다.
+이 저장소는 개인 프로젝트 ProjectEW의 설계 기록입니다. 소스 코드는 공개하지 않고, 프로그래밍 구조와 설계 판단을 문서와 다이어그램으로 설명합니다. 기준일은 **2026-12-21**입니다.
 
 ## 현행 게임
 
 - 2인(솔로는 두 역할 겸임)이 신체 하나를 번갈아 조종하는 협동 1인칭 퍼즐 플랫포머입니다.
-- 교대는 조종하는 사람이 1·2 키로 하며, 교체에는 약 1초가 걸립니다.
+- [Windows 시험판 다운로드](https://hato-1998.itch.io/project-ew) · 2026년 12월 17일 공개. 검과 앵커 총을 번갈아 사용해 거대한 기둥을 오르는 스테이지 하나를 플레이할 수 있습니다.
+- 12월 18일 개발판에서는 교대 대기를 없애고 조종권 이전 후 0.5초 동안 재교대를 막았습니다. 즉시 교대 자동화 시험 21건을 통과했습니다.
 
 ## 프로그래머 관점의 요지
 
 **구조·네트워크**
 
 - 조종권은 서버 게임 모드만 쓰는 파티 상태 하나에 두고 GameState로 복제합니다.
-- 교체 확정은 한 서버 프레임 안에서 빙의·역할·운전자를 바꾸고 한 번에 복제합니다.
-- 원격 기계는 컨트롤러·역할·운전 스냅숏이 모두 도착한 뒤에만 조작을 허용합니다.
+- 교대를 확정할 때 서버는 한 프레임 안에 빙의 대상과 역할, 신체의 조종자를 함께 바꾸고 그 결과를 복제합니다.
+- 클라이언트는 컨트롤러와 역할, 서버가 보낸 조종자 정보가 모두 적용된 뒤에 입력을 받습니다.
 - 리슨 서버 2인 협동입니다. 조종권의 커밋과 복제는 [04](docs/04-shared-body-ownership.md)에 있습니다.
 
 **AI 에이전트 개발 환경** ([07](docs/07-ai-assisted-workflow.md))
@@ -27,7 +28,7 @@
 
 **서버 판정 검증** ([04](docs/04-shared-body-ownership.md), 2026-12-09)
 
-- 교체 중에는 발사·베기·연결 요청을 서버에서도 막습니다.
+- 당시 교체에 걸리던 약 1초 동안 서버가 발사·베기·연결 요청을 거절했습니다.
 - 클라이언트 입력 단계에서만 막히던 앵커 회수를 찾아 서버 거절을 추가했습니다.
 - 조작된 RPC를 무지연·표준 지연 조건에서 보내는 자동화 시험으로 확인했습니다. 사용자 플레이는 하지 않았습니다.
 
@@ -42,6 +43,8 @@
 
 `C++` · `Server Authority` · `Replication` · `Listen Server` · `Automation Framework` · `AI-assisted Development`
 
-**기준일: 2026-12-10.** [공개 범위와 권리 고지](NOTICE.md)
+**기준일: 2026-12-21.** [공개 범위와 권리 고지](NOTICE.md)
 
-**English overview:** This repository is the design record of *ProjectEGO* (private source repository: FPSRoguelite), a solo Unreal Engine 5.8 / C++ project in progress since 2026.05. The current game is a two-player co-op first-person puzzle platformer in which the players take turns driving a single body (a solo player covers both roles); the driver hands over control with the 1/2 keys, and a handover takes about one second. Control ownership lives in one party state written only by the server game mode and replicated through the GameState; a handover commits possession, roles and the driver in a single server frame and replicates them together, and a remote machine accepts input only after its controller, role and drive snapshot have all arrived. During a handover the server also refuses fire, slash and connect requests; a recall refusal that was enforced only at the client input stage was added on the server and verified by automation tests that send tampered RPCs with no lag and standard lag (2026-12-09, EgoWeapon 516/516 passed, not played by the user). The two documents cover shared-body ownership with this server-side check, and the AI-assisted workflow. No source code or assets are distributed.
+**English overview**
+
+ProjectEW is a solo-developed first-person puzzle platformer built with Unreal Engine 5.8 and C++. Two players share one body, or one player can control both roles. The [Windows prototype](https://hato-1998.itch.io/project-ew) includes one stage. The server transfers control and updates both roles in one frame. The client waits until its controller, role and driver state agree before accepting input. The December 18 development build removed the handover delay and added a 0.5-second lock before the next swap. This change came after the December 17 public build.
